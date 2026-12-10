@@ -2,6 +2,7 @@ package com.coldchain.storage.platform.u20241a649.storage.domain.model.aggregate
 
 import com.coldchain.storage.platform.u20241a649.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import com.coldchain.storage.platform.u20241a649.shared.domain.model.valueobjects.StorageCapacity;
+import com.coldchain.storage.platform.u20241a649.storage.domain.model.events.StorageBookingCreatedEvent;
 import com.coldchain.storage.platform.u20241a649.storage.domain.model.valueobjects.BookingStatus;
 import com.coldchain.storage.platform.u20241a649.storage.domain.model.valueobjects.RoomId;
 import lombok.Getter;
@@ -57,5 +58,12 @@ public class StorageBooking extends AbstractDomainAggregateRoot<StorageBooking> 
         this.requestedCapacity = requestedCapacity;
         this.bookingStatus = bookingStatus;
         this.requestedAt = requestedAt;
+    }
+
+    public void onCreated() {
+        if (id == null) {
+            throw new IllegalStateException("Booking id is must be generated before publishing the event");
+        }
+        registerDomainEvent(new StorageBookingCreatedEvent(roomId, id, requestedCapacity, requestedAt));
     }
 }
